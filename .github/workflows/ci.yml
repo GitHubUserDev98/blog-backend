@@ -1,0 +1,55 @@
+name: C++ CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install build tools and gRPC/protobuf (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libssl-dev \
+            protobuf-compiler protobuf-compiler-grpc libprotobuf-dev libgrpc++-dev libgrpc-dev
+
+      - name: Cache mongo-cxx-driver
+        id: cache-mongocxx
+        uses: actions/cache@v4
+        with:
+          path: /opt/mongo-cxx-driver
+          key: mongocxx-4.5.0-${{ runner.os }}-v1
+
+      - name: Build and install mongo-cxx-driver (only on cache miss)
+        if: steps.cache-mongocxx.outputs.cache-hit != 'true'
+        run: |
+          git clone -b releases/stable https://github.com/mongodb/mongo-cxx-driver.git
+          cd mongo-cxx-driver
+          mkdir build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 \
+            -DCMAKE_INSTALL_PREFIX=/opt/mongo-cxx-driver
+          cmake --build . --parallel $(nproc)
+          sudo cmake --build . --target install
+
+      - name: Configure project
+        run: cmake -B build -DCMAKE_PREFIX_PATH=/opt/mongo-cxx-driver
+
+      - name: Build project
+        run: cmake --build build --parallel $(nproc)
+
+      - name: Run tests
+        working-directory: build
+        run: ctest --output-on-failure
