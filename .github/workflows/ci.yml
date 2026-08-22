@@ -9,6 +9,8 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    env:
+      LD_LIBRARY_PATH: /opt/mongo-cxx-driver/lib
 
     services:
       mongodb:
