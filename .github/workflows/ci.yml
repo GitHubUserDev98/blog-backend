@@ -36,9 +36,8 @@ jobs:
       - name: Build and install mongo-cxx-driver (only on cache miss)
         if: steps.cache-mongocxx.outputs.cache-hit != 'true'
         run: |
-          git clone -b releases/stable https://github.com/mongodb/mongo-cxx-driver.git
-          cd mongo-cxx-driver
-          mkdir build && cd build
+          git clone -b releases/stable https://github.com/mongodb/mongo-cxx-driver.git /tmp/mongo-cxx-driver
+          cd /tmp/mongo-cxx-driver/build
           cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_STANDARD=17 \
             -DCMAKE_INSTALL_PREFIX=/opt/mongo-cxx-driver
           cmake --build . --parallel $(nproc)
