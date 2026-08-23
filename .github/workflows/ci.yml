@@ -12,6 +12,7 @@ jobs:
     env:
       LD_LIBRARY_PATH: /opt/mongo-cxx-driver/lib
       TEST_MONGO_URI: mongodb://ciroot:ci_test_pw@localhost:27017/blog_backend_test?authSource=admin
+      JWT_SECRET: ci_test_jwt_secret_not_for_production
 
     services:
       mongodb:
