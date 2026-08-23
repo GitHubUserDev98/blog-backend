@@ -9,19 +9,14 @@ namespace blog::db {
 
 class MongoClient {
 public:
-    explicit MongoClient(const std::string& uri = "mongodb://localhost:27017");
+    explicit MongoClient(const std::string& uri = default_uri());
 
     mongocxx::collection get_collection(const std::string& db_name,
                                          const std::string& collection_name);
 
 private:
-    // Declared BEFORE client_ on purpose 
-    /*
-        * The mongocxx::instance must be created before any mongocxx::client objects.
-        * This is because the instance manages the underlying MongoDB C driver, and it
-        * needs to be initialized before any clients are created. If the instance is
-        * destroyed before the client, it can lead to undefined behavior or crashes.
-    */
+    static std::string default_uri();
+
     mongocxx::instance instance_{};
     mongocxx::client client_;
 };
