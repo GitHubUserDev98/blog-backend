@@ -1,12 +1,23 @@
 #include <gtest/gtest.h>
 #include <memory>
+#include <cstdlib>
+#include <string>
 #include "blog/db/mongo_client.hpp"
 #include "blog/db/post_repository.hpp"
 
 namespace {
 
+std::string test_mongo_uri() {
+    if (const char* env_uri = std::getenv("TEST_MONGO_URI")) {
+        return env_uri;
+    }
+    // Explicit authSource matters: blog_app on blog_backend_test is a
+    // separate user record from blog_app on blog_backend.
+    return "mongodb://blog_app:changeme_app_pw@localhost:27017/blog_backend_test?authSource=blog_backend_test";
+}
+
 blog::db::MongoClient& test_mongo_client() {
-    static blog::db::MongoClient client;   // constructed exactly once, shared by every test below
+    static blog::db::MongoClient client(test_mongo_uri());   // constructed exactly once, shared by every test below
     return client;
 }
 
@@ -15,13 +26,12 @@ blog::db::MongoClient& test_mongo_client() {
 class PostRepositoryTest : public ::testing::Test {
 protected:
     void SetUp() override {
-        // Separate test database — real integration test, but never touches your real blog_backend data
         repo_ = std::make_unique<blog::db::PostRepository>(test_mongo_client(), "blog_backend_test");
     }
 
     void TearDown() override {
         if (!created_id_.empty()) {
-            repo_->remove(created_id_);   // leave no residue for the next test run
+            repo_->remove(created_id_);
         }
     }
 
@@ -60,7 +70,7 @@ TEST_F(PostRepositoryTest, RemoveDeletesPost) {
     EXPECT_TRUE(repo_->remove(id));
     EXPECT_FALSE(repo_->find_by_id(id).has_value());
 
-    created_id_.clear();   // already removed — don't let TearDown try again
+    created_id_.clear();
 }
 
 TEST_F(PostRepositoryTest, FindByIdReturnsNulloptForMissingPost) {
