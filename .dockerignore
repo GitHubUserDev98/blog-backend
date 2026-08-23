@@ -1,0 +1,4 @@
+build/
+.git/
+config/certs/
+*.log
