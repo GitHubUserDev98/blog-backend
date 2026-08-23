@@ -32,4 +32,4 @@ target_link_libraries(blog_proto PUBLIC PkgConfig::GRPCPP PkgConfig::PROTOBUF)
 
 add_library(blog_api STATIC blog_service_impl.cpp)
 target_include_directories(blog_api PUBLIC ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(blog_api PUBLIC blog_proto blog_db)
+target_link_libraries(blog_api PUBLIC blog_proto blog_db blog_auth)

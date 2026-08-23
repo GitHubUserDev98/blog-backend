@@ -6,13 +6,22 @@
 
 #include "blog/db/mongo_client.hpp"
 #include "blog/db/post_repository.hpp"
+#include "blog/db/user_repository.hpp"
 #include "blog/api/blog_service_impl.hpp"
 #include "blog/api/file_utils.hpp"
 
 int main() {
     blog::db::MongoClient mongo;
     blog::db::PostRepository posts(mongo);
-    blog::api::BlogServiceImpl service(posts);
+    blog::db::UserRepository users(mongo);
+
+    const char* secret_env = std::getenv("JWT_SECRET");
+    if (!secret_env) {
+        std::cerr << "JWT_SECRET environment variable not set.\n";
+        return 1;
+    }
+
+    blog::api::BlogServiceImpl service(posts, users, secret_env);
 
     std::string port = "50051";
     if (const char* env_port = std::getenv("BLOG_SERVER_PORT")) {

@@ -1,7 +1,6 @@
 syntax = "proto3";
 package blog;
 
-// The blog post message type.
 message Post {
     string id = 1;
     string username = 2;
@@ -9,22 +8,29 @@ message Post {
     string content = 4;
 }
 
-// Request carrying just an ID (used by Get/Delete).
 message PostId {
     string id = 1;
 }
 
-// Response containing the created/updated post's ID.
 message PostResponse {
     string id = 1;
 }
 
-// Response containing a full post.
 message FullPostResponse {
     Post post = 1;
 }
 
+message LoginRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message LoginResponse {
+    string token = 1;
+}
+
 service BlogService {
+    rpc Login(LoginRequest) returns (LoginResponse);
     rpc AddPost(Post) returns (PostResponse);
     rpc GetPost(PostId) returns (FullPostResponse);
     rpc UpdatePost(Post) returns (PostResponse);

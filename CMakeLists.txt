@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(src/cache)
+add_subdirectory(src/auth)
 add_subdirectory(src/db)
 add_subdirectory(src/api)
 
