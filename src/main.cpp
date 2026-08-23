@@ -7,6 +7,7 @@
 #include "blog/db/mongo_client.hpp"
 #include "blog/db/post_repository.hpp"
 #include "blog/api/blog_service_impl.hpp"
+#include "blog/api/file_utils.hpp"
 
 int main() {
     blog::db::MongoClient mongo;
@@ -19,12 +20,20 @@ int main() {
     }
     std::string server_address = "0.0.0.0:" + port;
 
+    std::string key = blog::api::read_file("config/certs/key.pem");
+    std::string cert = blog::api::read_file("config/certs/cert.pem");
+
+    grpc::SslServerCredentialsOptions::PemKeyCertPair key_cert_pair = {key, cert};
+    grpc::SslServerCredentialsOptions ssl_options;
+    ssl_options.pem_key_cert_pairs.push_back(key_cert_pair);
+    std::shared_ptr<grpc::ServerCredentials> creds = grpc::SslServerCredentials(ssl_options);
+
     grpc::ServerBuilder builder;
-    builder.AddListeningPort(server_address, grpc::InsecureServerCredentials());
+    builder.AddListeningPort(server_address, creds);
     builder.RegisterService(&service);
 
     std::unique_ptr<grpc::Server> server(builder.BuildAndStart());
-    std::cout << "blog_server (gRPC) listening on " << server_address << "\n";
+    std::cout << "blog_server (gRPC, TLS) listening on " << server_address << "\n";
     server->Wait();
 
     return 0;
