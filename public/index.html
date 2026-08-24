@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>blog-backend test console</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  fieldset { margin-bottom: 1.5rem; }
+  input, textarea { display: block; width: 100%; margin: 0.3rem 0 0.8rem; padding: 0.4rem; box-sizing: border-box; }
+  button { padding: 0.5rem 1rem; cursor: pointer; }
+  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h2>blog-backend test console</h2>
+
+<fieldset>
+  <legend>Login</legend>
+  <input id="login-username" placeholder="username" value="devendra">
+  <input id="login-password" type="password" placeholder="password" value="mypassword123">
+  <button onclick="login()">Login</button>
+</fieldset>
+
+<fieldset>
+  <legend>Create Post (requires login)</legend>
+  <input id="add-username" placeholder="username" value="devendra">
+  <input id="add-title" placeholder="title">
+  <textarea id="add-content" placeholder="content"></textarea>
+  <button onclick="addPost()">Create Post</button>
+</fieldset>
+
+<fieldset>
+  <legend>Get Post</legend>
+  <input id="get-id" placeholder="post id">
+  <button onclick="getPost()">Fetch</button>
+</fieldset>
+
+<h3>Result</h3>
+<pre id="output">(nothing yet)</pre>
+
+<script>
+let token = null;
+
+function show(data) {
+  document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+}
+
+async function login() {
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      username: document.getElementById('login-username').value,
+      password: document.getElementById('login-password').value
+    })
+  });
+  const data = await res.json();
+  if (data.token) { token = data.token; }
+  show(data);
+}
+
+async function addPost() {
+  const res = await fetch('/api/posts', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token},
+    body: JSON.stringify({
+      username: document.getElementById('add-username').value,
+      title: document.getElementById('add-title').value,
+      content: document.getElementById('add-content').value
+    })
+  });
+  show(await res.json());
+}
+
+async function getPost() {
+  const id = document.getElementById('get-id').value;
+  const res = await fetch('/api/posts/' + id);
+  show(await res.json());
+}
+</script>
+</body>
+</html>
